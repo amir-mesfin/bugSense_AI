@@ -1,0 +1,56 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+build/
+.npm/
+.vite/
+*.tsbuildinfo
+
+# Local Databases & Environment Secrets
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example
+
+# Large ML Data & Binary Model Artifacts (reproducible via ml/src/*.py)
+ml/data/raw/
+ml/data/processed/
+ml/artifacts/*.joblib
+ml/artifacts/*.pkl
+
+# Jupyter Checkpoints & Generated Notebook Exports
+**/.ipynb_checkpoints/
+ml/notebooks/*.html
+
+# Logs, Temp, & OS / IDE Files
+*.log
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local Tooling, Briefs, & AI Session Artifacts (never push to GitHub)
+.github/modernize/
+ISA.md
+BugSense_AI_Project_Brief.docx
