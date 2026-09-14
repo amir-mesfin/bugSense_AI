@@ -1,0 +1,492 @@
+{
+  "projects": [
+    {
+      "project": "cassandra",
+      "main_file": "cassandra/cassandra_bugs.csv",
+      "duplicates_file": "cassandra/cassandra_bugs-combined.csv",
+      "rows": 4612,
+      "columns": [
+        "Summary",
+        "Issue id",
+        "Status",
+        "Priority",
+        "Resolution",
+        "Created",
+        "Resolved",
+        "Description"
+      ],
+      "repeated_issue_ids": 0,
+      "missing_fields": {
+        "Summary": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Description": {
+          "null_count": 116,
+          "empty_or_null_count": 116,
+          "completeness_pct": 97.48
+        },
+        "Priority": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Status": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Resolution": {
+          "null_count": 1199,
+          "empty_or_null_count": 1199,
+          "completeness_pct": 74.0
+        },
+        "Issue id": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "priority_distribution": {
+        "Normal": 4293,
+        "Low": 193,
+        "Urgent": 68,
+        "High": 58
+      },
+      "usable_priority_rows": 4612,
+      "duplicate_file_rows": 292,
+      "duplicate_multi_target_rows": 8,
+      "valid_directed_pairs_in_main": 300,
+      "unique_undirected_pairs_in_main": 164
+    },
+    {
+      "project": "firefox",
+      "main_file": "firefox/Firefox_bugs.csv.zip",
+      "duplicates_file": "firefox/Firefox_bugs-combined.csv",
+      "rows": 24824,
+      "columns": [
+        "Summary",
+        "Issue id",
+        "Status",
+        "Priority",
+        "Resolution",
+        "Created",
+        "Resolved",
+        "Description"
+      ],
+      "repeated_issue_ids": 0,
+      "missing_fields": {
+        "Summary": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Description": {
+          "null_count": 597,
+          "empty_or_null_count": 597,
+          "completeness_pct": 97.6
+        },
+        "Priority": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Status": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Resolution": {
+          "null_count": 4209,
+          "empty_or_null_count": 4209,
+          "completeness_pct": 83.04
+        },
+        "Issue id": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "priority_distribution": {
+        "--": 12174,
+        "P5": 4654,
+        "P3": 3791,
+        "P1": 2325,
+        "P2": 1823,
+        "P4": 57
+      },
+      "usable_priority_rows": 12650,
+      "duplicate_file_rows": 6254,
+      "duplicate_multi_target_rows": 573,
+      "valid_directed_pairs_in_main": 4954,
+      "unique_undirected_pairs_in_main": 2477
+    },
+    {
+      "project": "hadoop",
+      "main_file": "hadoop/hadoop_bugs.csv",
+      "duplicates_file": "hadoop/hadoop_bugs-combined.csv",
+      "rows": 2503,
+      "columns": [
+        "Summary",
+        "Issue id",
+        "Status",
+        "Priority",
+        "Resolution",
+        "Created",
+        "Resolved",
+        "Affects Version/s",
+        "Description"
+      ],
+      "repeated_issue_ids": 0,
+      "missing_fields": {
+        "Summary": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Description": {
+          "null_count": 143,
+          "empty_or_null_count": 143,
+          "completeness_pct": 94.29
+        },
+        "Priority": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Status": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Resolution": {
+          "null_count": 770,
+          "empty_or_null_count": 770,
+          "completeness_pct": 69.24
+        },
+        "Issue id": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "priority_distribution": {
+        "Major": 1738,
+        "Minor": 539,
+        "Critical": 86,
+        "Blocker": 76,
+        "Trivial": 64
+      },
+      "usable_priority_rows": 2503,
+      "duplicate_file_rows": 126,
+      "duplicate_multi_target_rows": 1,
+      "valid_directed_pairs_in_main": 127,
+      "unique_undirected_pairs_in_main": 66
+    },
+    {
+      "project": "hbase",
+      "main_file": "hbase/hbase_bugs.csv",
+      "duplicates_file": "hbase/hbase_bugs-combined.csv",
+      "rows": 5403,
+      "columns": [
+        "Summary",
+        "Issue id",
+        "Status",
+        "Priority",
+        "Resolution",
+        "Created",
+        "Resolved",
+        "Affects Version/s",
+        "Description"
+      ],
+      "repeated_issue_ids": 0,
+      "missing_fields": {
+        "Summary": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Description": {
+          "null_count": 817,
+          "empty_or_null_count": 817,
+          "completeness_pct": 84.88
+        },
+        "Priority": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Status": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Resolution": {
+          "null_count": 1248,
+          "empty_or_null_count": 1248,
+          "completeness_pct": 76.9
+        },
+        "Issue id": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "priority_distribution": {
+        "Major": 3932,
+        "Minor": 1084,
+        "Critical": 183,
+        "Trivial": 116,
+        "Blocker": 88
+      },
+      "usable_priority_rows": 5403,
+      "duplicate_file_rows": 107,
+      "duplicate_multi_target_rows": 4,
+      "valid_directed_pairs_in_main": 111,
+      "unique_undirected_pairs_in_main": 61
+    },
+    {
+      "project": "seamonkey",
+      "main_file": "seamonkey/SeaMonkey_bugs.csv",
+      "duplicates_file": "seamonkey/SeaMonkey_bugs-combined.csv",
+      "rows": 1076,
+      "columns": [
+        "Summary",
+        "Issue id",
+        "Status",
+        "Priority",
+        "Resolution",
+        "Created",
+        "Resolved",
+        "Description"
+      ],
+      "repeated_issue_ids": 0,
+      "missing_fields": {
+        "Summary": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Description": {
+          "null_count": 2,
+          "empty_or_null_count": 2,
+          "completeness_pct": 99.81
+        },
+        "Priority": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Status": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Resolution": {
+          "null_count": 567,
+          "empty_or_null_count": 567,
+          "completeness_pct": 47.3
+        },
+        "Issue id": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "priority_distribution": {
+        "--": 961,
+        "P3": 62,
+        "P5": 36,
+        "P4": 9,
+        "P1": 5,
+        "P2": 3
+      },
+      "usable_priority_rows": 115,
+      "duplicate_file_rows": 119,
+      "duplicate_multi_target_rows": 15,
+      "valid_directed_pairs_in_main": 92,
+      "unique_undirected_pairs_in_main": 46
+    },
+    {
+      "project": "spark",
+      "main_file": "spark/spark_bugs.csv",
+      "duplicates_file": "spark/spark_bugs-combined.csv",
+      "rows": 20275,
+      "columns": [
+        "Summary",
+        "Issue id",
+        "Status",
+        "Priority",
+        "Resolution",
+        "Created",
+        "Resolved",
+        "Affects Version/s",
+        "Description"
+      ],
+      "repeated_issue_ids": 0,
+      "missing_fields": {
+        "Summary": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Description": {
+          "null_count": 5915,
+          "empty_or_null_count": 5915,
+          "completeness_pct": 70.83
+        },
+        "Priority": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Status": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Resolution": {
+          "null_count": 4070,
+          "empty_or_null_count": 4070,
+          "completeness_pct": 79.93
+        },
+        "Issue id": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "priority_distribution": {
+        "Major": 15148,
+        "Minor": 4182,
+        "Trivial": 482,
+        "Critical": 237,
+        "Blocker": 226
+      },
+      "usable_priority_rows": 20275,
+      "duplicate_file_rows": 496,
+      "duplicate_multi_target_rows": 8,
+      "valid_directed_pairs_in_main": 504,
+      "unique_undirected_pairs_in_main": 269
+    },
+    {
+      "project": "thunderbird",
+      "main_file": "thunderbird/Thunderbird_bugs.csv",
+      "duplicates_file": "thunderbird/Thunderbird_bugs-combined.csv",
+      "rows": 15192,
+      "columns": [
+        "Summary",
+        "Issue id",
+        "Status",
+        "Priority",
+        "Resolution",
+        "Created",
+        "Resolved",
+        "Description"
+      ],
+      "repeated_issue_ids": 0,
+      "missing_fields": {
+        "Summary": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Description": {
+          "null_count": 181,
+          "empty_or_null_count": 181,
+          "completeness_pct": 98.81
+        },
+        "Priority": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Status": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Resolution": {
+          "null_count": 2970,
+          "empty_or_null_count": 2970,
+          "completeness_pct": 80.45
+        },
+        "Issue id": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "priority_distribution": {
+        "--": 13200,
+        "P5": 1017,
+        "P2": 352,
+        "P1": 350,
+        "P3": 253,
+        "P4": 20
+      },
+      "usable_priority_rows": 1992,
+      "duplicate_file_rows": 4288,
+      "duplicate_multi_target_rows": 453,
+      "valid_directed_pairs_in_main": 3950,
+      "unique_undirected_pairs_in_main": 1975
+    },
+    {
+      "project": "vscode",
+      "main_file": "ms_vscode_bugs/vscode_bugs.csv.zip",
+      "duplicates_file": "ms_vscode_bugs/vscode_bugs-combined.csv",
+      "rows": 32829,
+      "columns": [
+        "Issue id",
+        "Summary",
+        "Created",
+        "Resolved",
+        "Description",
+        "Resolution"
+      ],
+      "repeated_issue_ids": 1,
+      "missing_fields": {
+        "Summary": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        },
+        "Description": {
+          "null_count": 226,
+          "empty_or_null_count": 232,
+          "completeness_pct": 99.29
+        },
+        "Priority": {
+          "present": false
+        },
+        "Status": {
+          "present": false
+        },
+        "Resolution": {
+          "null_count": 2592,
+          "empty_or_null_count": 2592,
+          "completeness_pct": 92.1
+        },
+        "Issue id": {
+          "null_count": 0,
+          "empty_or_null_count": 0,
+          "completeness_pct": 100.0
+        }
+      },
+      "priority_distribution": null,
+      "usable_priority_rows": 0,
+      "duplicate_file_rows": 9238,
+      "duplicate_multi_target_rows": 1403,
+      "valid_directed_pairs_in_main": 0,
+      "unique_undirected_pairs_in_main": 0
+    }
+  ],
+  "unavailable_projects": [
+    {
+      "project": "mozillacore",
+      "available_locally": false,
+      "reason": "Core_bugs-combined.csv is present (17,899 rows), but main bug report CSV is hosted externally on Google Drive per mozillacore/README.md."
+    }
+  ]
+}
