@@ -1,0 +1,95 @@
+{
+  "priority_classification": {
+    "model_version": "tfidf-logreg-firefox-v1",
+    "test_samples": 2530,
+    "classes": [
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5"
+    ],
+    "accuracy": 0.6609,
+    "macro_f1": 0.4889,
+    "weighted_f1": 0.6694,
+    "per_class": {
+      "P1": {
+        "precision": 0.5133,
+        "recall": 0.5398,
+        "f1_score": 0.5262,
+        "support": 465
+      },
+      "P2": {
+        "precision": 0.3758,
+        "recall": 0.4615,
+        "f1_score": 0.4143,
+        "support": 364
+      },
+      "P3": {
+        "precision": 0.5895,
+        "recall": 0.591,
+        "f1_score": 0.5903,
+        "support": 758
+      },
+      "P4": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "support": 12
+      },
+      "P5": {
+        "precision": 0.9687,
+        "recall": 0.8647,
+        "f1_score": 0.9137,
+        "support": 931
+      }
+    },
+    "confusion_matrix": [
+      [
+        251,
+        101,
+        102,
+        1,
+        10
+      ],
+      [
+        83,
+        168,
+        107,
+        1,
+        5
+      ],
+      [
+        143,
+        156,
+        448,
+        0,
+        11
+      ],
+      [
+        1,
+        6,
+        5,
+        0,
+        0
+      ],
+      [
+        11,
+        16,
+        98,
+        1,
+        805
+      ]
+    ]
+  },
+  "duplicate_retrieval": {
+    "model_version": "tfidf-cosine-firefox-v1",
+    "corpus_size": 24824,
+    "evaluated_queries": 1000,
+    "recall_at_1": 0.203,
+    "recall_at_5": 0.375,
+    "recall_at_10": 0.439,
+    "precision_at_5": 0.0846,
+    "mrr_at_10": 0.276
+  }
+}
