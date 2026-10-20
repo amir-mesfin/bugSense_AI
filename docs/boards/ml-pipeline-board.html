@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BugSense AI — Machine Learning Pipeline &amp; Evaluation Board</title>
+    <style>
+      :root {
+        --bg: #f4f2eb;
+        --surface: #ffffff;
+        --sunken: #eae7dd;
+        --ink: #121518;
+        --muted: #4d555e;
+        --line: #d4d0c5;
+        --cobalt: #1e40af;
+        --cobalt-soft: #eff6ff;
+        --teal: #0f766e;
+        --teal-soft: #f0fdfa;
+        --amber: #b45309;
+        --amber-soft: #fffbeb;
+        --crimson: #b91c1c;
+        --crimson-soft: #fef2f2;
+        --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+        --body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--body);
+        line-height: 1.55;
+      }
+
+      .grid-bg {
+        background-image:
+          linear-gradient(to right, rgba(18, 21, 24, 0.045) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(18, 21, 24, 0.045) 1px, transparent 1px);
+        background-size: 28px 28px;
+      }
+
+      .wrap {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+
+      h1, h2, h3, h4 {
+        font-family: var(--display);
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+
+      code, pre, .mono { font-family: var(--mono); }
+
+      .hero {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 28px;
+        margin-bottom: 24px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .hero h1 {
+        font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+        margin-top: 12px;
+      }
+
+      .hero p {
+        max-width: 820px;
+        color: var(--muted);
+        font-size: 14px;
+        margin: 10px 0 0;
+      }
+
+      .board-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+      }
+
+      .board-nav a {
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 8px 13px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+      }
+
+      .board-nav a.primary {
+        background: var(--teal);
+        color: #fff;
+        border-color: var(--teal);
+      }
+
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        margin: 30px 0 14px;
+      }
+
+      .section-head h2 { font-size: 1.35rem; }
+      .section-head span { font-size: 12px; color: var(--muted); }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 22px;
+      }
+
+      /* Pipeline Stage Strip */
+      .stage-strip {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+      }
+
+      @media (max-width: 1024px) {
+        .stage-strip { grid-template-columns: repeat(2, 1fr); }
+      }
+      @media (max-width: 600px) {
+        .stage-strip { grid-template-columns: 1fr; }
+      }
+
+      .stage-card {
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 14px;
+        background: var(--bg);
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .stage-card.active {
+        border-color: var(--teal);
+        background: var(--teal-soft);
+      }
+
+      .stage-num {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--teal);
+      }
+
+      .stage-title {
+        font-weight: 700;
+        font-size: 14px;
+        margin-top: 4px;
+      }
+
+      .stage-file {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+
+      .stage-detail {
+        margin-top: 16px;
+        padding: 16px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+
+      @media (max-width: 920px) {
+        .two-col { grid-template-columns: 1fr; }
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+
+      th, td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      th {
+        background: var(--sunken);
+        font-weight: 700;
+        font-size: 11px;
+      }
+
+      .highlight-row {
+        background: var(--teal-soft);
+        font-weight: 600;
+      }
+
+      /* Interactive Union-Find Split Diagram */
+      .cluster-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      @media (max-width: 760px) {
+        .cluster-grid { grid-template-columns: 1fr; }
+      }
+
+      .cluster-box {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px;
+        background: var(--bg);
+      }
+
+      .node-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .bug-node {
+        font-family: var(--mono);
+        font-size: 11px;
+        padding: 4px 8px;
+        border-radius: 5px;
+        border: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .train-tag { background: var(--cobalt-soft); color: var(--cobalt); border-color: #bfdbfe; }
+      .test-tag { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+
+      /* Interactive Text Normalization & Cosine Playground */
+      .playground-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      @media (max-width: 900px) {
+        .playground-grid { grid-template-columns: 1fr; }
+      }
+
+      textarea, input[type="text"] {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-family: var(--mono);
+        font-size: 12px;
+        background: #fff;
+        color: var(--ink);
+      }
+
+      .out-box {
+        background: #14181d;
+        color: #e6edf3;
+        border-radius: 8px;
+        padding: 12px;
+        font-family: var(--mono);
+        font-size: 12px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      /* Confusion Matrix */
+      .cm-table th, .cm-table td {
+        text-align: center;
+        border: 1px solid var(--line);
+        padding: 10px 8px;
+        font-family: var(--mono);
+      }
+
+      .metric-cards {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      @media (max-width: 900px) {
+        .metric-cards { grid-template-columns: repeat(2, 1fr); }
+      }
+
+      .metric-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px;
+        background: var(--bg);
+      }
+
+      .alert-box {
+        border: 1px solid #fcd34d;
+        background: var(--amber-soft);
+        border-radius: 10px;
+        padding: 14px 16px;
+        font-size: 13px;
+        color: #78350f;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero grid-bg">
+        <span class="pill">Machine Learning Architecture Board · GitBugs Firefox</span>
+        <h1>How BugSense AI’s ML Pipeline Works</h1>
+        <p>
+          A complete breakdown of the offline training, leakage-safe duplicate clustering, dual TF-IDF inference models (<code class="mono">tfidf-logreg-firefox-v1</code> &amp; <code class="mono">tfidf-cosine-firefox-v1</code>), and exact held-out test metrics measured on the GitBugs Firefox corpus.
+        </p>
+        <nav class="board-nav" aria-label="ML board navigation">
+          <a href="#pipeline" class="primary">1. 5-Stage Pipeline</a>
+          <a href="#audit">2. Dataset Audit (8 Projects)</a>
+          <a href="#leakage">3. Leakage-Safe Split</a>
+          <a href="#models">4. Dual Models &amp; Live Text Lab</a>
+          <a href="#evaluation">5. Held-Out Evaluation</a>
+          <a href="system-architecture-board.html">Switch to System Architecture Board ↗</a>
+        </nav>
+      </header>
+
+      <!-- 1. Pipeline Overview -->
+      <div id="pipeline" class="section-head">
+        <h2>1. Five-Stage Offline &amp; Runtime ML Pipeline</h2>
+        <span>Click any stage to inspect exact parameters, inputs, and output artifacts</span>
+      </div>
+
+      <section class="panel">
+        <div class="stage-strip" id="stage-strip"></div>
+        <div class="stage-detail" id="stage-detail" aria-live="polite"></div>
+      </section>
+
+      <!-- 2. Dataset Audit -->
+      <div id="audit" class="section-head">
+        <h2>2. GitBugs Corpus Audit — Why Firefox Was Selected</h2>
+        <span>Measured by ml/src/audit_dataset.py across local datasets (ml/artifacts/dataset_audit.json)</span>
+      </div>
+
+      <section class="panel" style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Rows</th>
+              <th>Usable Priority Rows</th>
+              <th>Priority Scale</th>
+              <th>Unique Duplicate Pairs</th>
+              <th>Description Completeness</th>
+              <th>Selection Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row">
+              <td class="mono">firefox</td>
+              <td class="mono">24,824</td>
+              <td class="mono">12,650 (51.0%)</td>
+              <td class="mono">P1–P5 (+12,174 "--")</td>
+              <td class="mono">2,477</td>
+              <td class="mono">97.60%</td>
+              <td>Selected — largest balanced P1–P5 + duplicate graph</td>
+            </tr>
+            <tr>
+              <td class="mono">thunderbird</td>
+              <td class="mono">15,192</td>
+              <td class="mono">1,992 (13.1%)</td>
+              <td class="mono">P1–P5 (+13,200 "--")</td>
+              <td class="mono">1,975</td>
+              <td class="mono">98.81%</td>
+              <td>Too few labeled priority rows (86.9% unassigned)</td>
+            </tr>
+            <tr>
+              <td class="mono">spark</td>
+              <td class="mono">20,275</td>
+              <td class="mono">20,275</td>
+              <td class="mono">Major/Minor/Trivial</td>
+              <td class="mono">269</td>
+              <td class="mono">70.83%</td>
+              <td>Few duplicate pairs; 29.2% missing descriptions</td>
+            </tr>
+            <tr>
+              <td class="mono">hbase</td>
+              <td class="mono">5,403</td>
+              <td class="mono">5,403</td>
+              <td class="mono">Major/Minor/Trivial</td>
+              <td class="mono">61</td>
+              <td class="mono">84.88%</td>
+              <td>Only 61 unique duplicate pairs</td>
+            </tr>
+            <tr>
+              <td class="mono">cassandra</td>
+              <td class="mono">4,612</td>
+              <td class="mono">4,612</td>
+              <td class="mono">Normal/Low/Urgent/High</td>
+              <td class="mono">164</td>
+              <td class="mono">97.48%</td>
+              <td>Heavy imbalance (93% Normal); small dup graph</td>
+            </tr>
+            <tr>
+              <td class="mono">hadoop</td>
+              <td class="mono">2,503</td>
+              <td class="mono">2,503</td>
+              <td class="mono">Major/Minor/etc.</td>
+              <td class="mono">66</td>
+              <td class="mono">94.29%</td>
+              <td>Small corpus &amp; only 66 duplicate pairs</td>
+            </tr>
+            <tr>
+              <td class="mono">seamonkey</td>
+              <td class="mono">1,076</td>
+              <td class="mono">115</td>
+              <td class="mono">P1–P5 (+961 "--")</td>
+              <td class="mono">46</td>
+              <td class="mono">99.81%</td>
+              <td>Too small for training</td>
+            </tr>
+            <tr>
+              <td class="mono">vscode</td>
+              <td class="mono">32,829</td>
+              <td class="mono">0</td>
+              <td class="mono">No Priority column</td>
+              <td class="mono">0 valid in main</td>
+              <td class="mono">99.29%</td>
+              <td>Missing Priority/Status; duplicate IDs not in main CSV</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="font-size: 12px; color: var(--muted); margin: 12px 0 0;">
+          Note: <code class="mono">mozillacore</code> is listed as unavailable locally because its main bug report CSV is hosted externally on Google Drive.
+        </p>
+      </section>
+
+      <!-- 3. Leakage-Safe Split -->
+      <div id="leakage" class="section-head">
+        <h2>3. Leakage-Safe Preprocessing &amp; Union-Find Clustering</h2>
+        <span>Why naive random train/test splitting inflates bug-triage accuracy</span>
+      </div>
+
+      <section class="panel">
+        <p style="font-size: 13px; color: var(--muted); margin: 0;">
+          In bug repositories, duplicate reports describe the same defect with near-identical error traces. If Bug A goes to <code class="mono">train</code> and its duplicate Bug B goes to <code class="mono">test</code>, the model memorizes duplicates instead of learning priority features. <code class="mono">ml/src/preprocess.py</code> prevents this using <strong>Union-Find</strong> + <strong>StratifiedGroupKFold(n_splits=5)</strong>:
+        </p>
+
+        <div class="cluster-grid">
+          <div class="cluster-box">
+            <div class="mono" style="font-size: 11px; font-weight: 700; color: var(--cobalt);">
+              Step 1 · Union-Find Connected Components
+            </div>
+            <p style="font-size: 12px; color: var(--muted); margin: 6px 0 0;">
+              Iterates over all <strong>2,477</strong> undirected duplicate edges in Firefox. Transitive chains (A↔B and B↔C) merge into one shared <code class="mono">cluster_id</code>.
+            </p>
+            <div class="node-row">
+              <span class="bug-node train-tag">Cluster #104: FF-104 ↔ FF-209 ↔ FF-318</span>
+            </div>
+          </div>
+
+          <div class="cluster-box">
+            <div class="mono" style="font-size: 11px; font-weight: 700; color: var(--teal);">
+              Step 2 · Exclude "--" Without Fabricating
+            </div>
+            <p style="font-size: 12px; color: var(--muted); margin: 6px 0 0;">
+              Of 24,824 Firefox rows, <strong>12,174</strong> have priority <code class="mono">"--"</code> (unassigned). These are excluded from priority training/testing, leaving <strong>12,650</strong> genuine <code class="mono">P1</code>–<code class="mono">P5</code> rows (while all 24,824 feed the duplicate corpus).
+            </p>
+          </div>
+
+          <div class="cluster-box">
+            <div class="mono" style="font-size: 11px; font-weight: 700; color: var(--amber);">
+              Step 3 · StratifiedGroupKFold (80 / 20)
+            </div>
+            <p style="font-size: 12px; color: var(--muted); margin: 6px 0 0;">
+              Splits by <code class="mono">cluster_id</code> into <strong>10,120 train</strong> and <strong>2,530 test</strong> rows, then asserts <code class="mono">len(set(train.cluster_id) &amp; set(test.cluster_id)) == 0</code>.
+            </p>
+            <div class="node-row">
+              <span class="bug-node train-tag">Train: 10,120 rows</span>
+              <span class="bug-node test-tag">Test: 2,530 rows (0 overlap)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Dual Models + Live Text Lab -->
+      <div id="models" class="section-head">
+        <h2>4. Dual Model Tracks &amp; Live Preprocessing / Cosine Lab</h2>
+        <span>Shared text normalization guarantees zero train/serve skew</span>
+      </div>
+
+      <section class="two-col" style="margin-bottom: 18px;">
+        <div class="panel">
+          <span class="pill" style="background: var(--cobalt-soft); color: var(--cobalt); border-color: #bfdbfe;">
+            Model A · Priority Classification
+          </span>
+          <h3 style="margin-top: 10px; font-size: 1.1rem;">TF-IDF + Balanced Logistic Regression</h3>
+          <ul style="font-size: 13px; color: var(--muted); padding-left: 18px; margin: 10px 0 0;">
+            <li><strong>Artifact:</strong> <code class="mono">ml/artifacts/priority_model.joblib</code> (<code class="mono">tfidf-logreg-firefox-v1</code>)</li>
+            <li><strong>Vectorizer:</strong> <code class="mono">TfidfVectorizer(ngram_range=(1,2), min_df=3, max_df=0.95, max_features=30000, sublinear_tf=True)</code></li>
+            <li><strong>Classifier:</strong> <code class="mono">LogisticRegression(max_iter=1000, class_weight="balanced", C=1.0, random_state=42)</code></li>
+            <li><strong>Why balanced weights?</strong> Prevents the majority <code class="mono">P5</code> (4,654 rows) and <code class="mono">P3</code> (3,791 rows) classes from completely drowning out <code class="mono">P1</code>/<code class="mono">P2</code>.</li>
+            <li><strong>Runtime output:</strong> Softmax probabilities across all 5 classes + top label &amp; confidence.</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <span class="pill" style="background: var(--teal-soft); color: var(--teal); border-color: #99f6e4;">
+            Model B · Duplicate Candidate Retrieval
+          </span>
+          <h3 style="margin-top: 10px; font-size: 1.1rem;">TF-IDF Vector Space + L2 Cosine Ranking</h3>
+          <ul style="font-size: 13px; color: var(--muted); padding-left: 18px; margin: 10px 0 0;">
+            <li><strong>Artifact:</strong> <code class="mono">ml/artifacts/duplicate_index.joblib</code> (<code class="mono">tfidf-cosine-firefox-v1</code>)</li>
+            <li><strong>Vectorizer:</strong> <code class="mono">TfidfVectorizer(ngram_range=(1,2), min_df=2, max_df=0.95, max_features=50000, sublinear_tf=True)</code> fit over all <strong>24,824</strong> Firefox reports.</li>
+            <li><strong>Live Scoring:</strong> At query time, <code class="mono">DuplicateService</code> transforms both the query and every <code class="mono">BugReport</code> in SQLite so newly submitted bugs are searchable immediately.</li>
+            <li><strong>Ranking Cutoff:</strong> Returns top <code class="mono">k=5</code> matches with cosine similarity &ge; <code class="mono">0.08</code>, excluding self (<code class="mono">exclude_bug_id</code>).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Interactive Text Lab -->
+      <section class="panel">
+        <h3 style="font-size: 1.05rem;">Interactive Normalization &amp; Lexical Cosine Overlap Simulator</h3>
+        <p style="font-size: 12px; color: var(--muted); margin: 4px 0 14px;">
+          Test how <code class="mono">prepare_text()</code> strips <code class="mono">User Agent: Mozilla/5.0 ...</code> headers and computes 1–2 gram lexical overlap between two bug reports (browser-side educational simulation of the backend preprocessing &amp; bigram cosine step).
+        </p>
+        <div class="playground-grid">
+          <div>
+            <label for="lab-a" class="mono" style="font-size: 11px; font-weight: 700;">Report A (Query)</label>
+            <textarea id="lab-a" rows="4">User Agent: Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0
+Address bar fails to elide long subdomain origins correctly when page loads</textarea>
+            <label for="lab-b" class="mono" style="display: block; margin-top: 10px; font-size: 11px; font-weight: 700;">Report B (Candidate)</label>
+            <textarea id="lab-b" rows="4">Address bar does not elide subdomain origin properly on long URLs</textarea>
+          </div>
+          <div>
+            <p class="mono" style="font-size: 11px; font-weight: 700; margin: 0 0 6px;">Normalized <code class="mono">prepare_text()</code> &amp; Token Cosine Output</p>
+            <div class="out-box" id="lab-out"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Held-out Evaluation -->
+      <div id="evaluation" class="section-head">
+        <h2>5. Honest Held-Out Evaluation Metrics</h2>
+        <span>Measured on cluster-isolated test split (n = 2,530) &amp; 1,000 duplicate-bearing queries</span>
+      </div>
+
+      <section class="two-col">
+        <div class="panel">
+          <h3 style="font-size: 1.05rem;">Priority Classification (n = 2,530)</h3>
+          <p style="font-size: 12px; color: var(--muted); margin: 4px 0 12px;">
+            Accuracy: <strong class="mono">66.09%</strong> · Macro F1: <strong class="mono">0.4889</strong> · Weighted F1: <strong class="mono">0.6694</strong>
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>Support</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">P1</td><td class="mono">0.5133</td><td class="mono">0.5398</td><td class="mono">0.5262</td><td class="mono">465</td></tr>
+              <tr><td class="mono">P2</td><td class="mono">0.3758</td><td class="mono">0.4615</td><td class="mono">0.4143</td><td class="mono">364</td></tr>
+              <tr><td class="mono">P3</td><td class="mono">0.5895</td><td class="mono">0.5910</td><td class="mono">0.5903</td><td class="mono">758</td></tr>
+              <tr style="background: var(--amber-soft);"><td class="mono">P4</td><td class="mono">0.0000</td><td class="mono">0.0000</td><td class="mono">0.0000</td><td class="mono">12</td></tr>
+              <tr><td class="mono">P5</td><td class="mono">0.9687</td><td class="mono">0.8647</td><td class="mono">0.9137</td><td class="mono">931</td></tr>
+            </tbody>
+          </table>
+
+          <h4 style="margin-top: 18px; font-size: 0.95rem;">Duplicate Retrieval (1,000 Queries / 24,824 Corpus)</h4>
+          <div class="metric-cards">
+            <div class="metric-card">
+              <div style="font-size: 11px; color: var(--muted);">Recall@1</div>
+              <div class="mono" style="font-size: 16px; font-weight: 700;">20.3%</div>
+            </div>
+            <div class="metric-card">
+              <div style="font-size: 11px; color: var(--muted);">Recall@5</div>
+              <div class="mono" style="font-size: 16px; font-weight: 700;">37.5%</div>
+            </div>
+            <div class="metric-card">
+              <div style="font-size: 11px; color: var(--muted);">Recall@10</div>
+              <div class="mono" style="font-size: 16px; font-weight: 700;">43.9%</div>
+            </div>
+            <div class="metric-card">
+              <div style="font-size: 11px; color: var(--muted);">Prec@5</div>
+              <div class="mono" style="font-size: 16px; font-weight: 700;">8.46%</div>
+            </div>
+            <div class="metric-card">
+              <div style="font-size: 11px; color: var(--muted);">MRR@10</div>
+              <div class="mono" style="font-size: 16px; font-weight: 700;">0.276</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size: 1.05rem;">5×5 Confusion Matrix (Rows = True, Cols = Predicted)</h3>
+          <p style="font-size: 12px; color: var(--muted); margin: 4px 0 12px;">
+            Observe strong <code class="mono">P5</code> separation (805/931) vs. natural boundary overlap across subjective adjacent tiers <code class="mono">P1</code>/<code class="mono">P2</code>/<code class="mono">P3</code>.
+          </p>
+          <div style="overflow-x: auto;">
+            <table class="cm-table" id="cm-table"></table>
+          </div>
+
+          <div class="alert-box" style="margin-top: 16px;">
+            <strong>Critical ML Caveats &amp; Honest Failure Modes:</strong>
+            <ul style="margin: 8px 0 0; padding-left: 18px; font-size: 12px;">
+              <li><strong>Priority &ne; Severity:</strong> Firefox <code class="mono">P1</code>–<code class="mono">P5</code> represents engineering triage queue urgency, not technical crash severity.</li>
+              <li><strong>Severe P4 Sparsity:</strong> Only 57 <code class="mono">P4</code> bugs exist in the full 24,824-report dataset (12 in test), producing 0.000 F1 for <code class="mono">P4</code>.</li>
+              <li><strong>Lexical Ceiling:</strong> TF-IDF cosine captures shared tokens (function names, URL bars, <code class="mono">TypeError</code> strings) but misses zero-overlap semantic paraphrases—which is why human confirmation is mandatory.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const STAGES = [
+        {
+          num: 'STAGE 01',
+          title: 'Dataset Audit',
+          file: 'ml/src/audit_dataset.py',
+          desc: 'Scans 8 local GitBugs CSV/ZIP projects for schema completeness, duplicate link integrity, and priority label availability. Outputs ml/artifacts/dataset_audit.json.',
+          specs: [
+            'Firefox has 24,824 unique Issue IDs (0 repeated IDs), 100% Summary completeness, 97.6% Description completeness.',
+            'Detects 573 multi-target rows in Firefox_bugs-combined.csv and resolves 2,477 valid unique undirected duplicate pairs.',
+          ],
+        },
+        {
+          num: 'STAGE 02',
+          title: 'Leakage-Safe Prep',
+          file: 'ml/src/preprocess.py',
+          desc: 'Normalizes Summary + Description, removes Mozilla User-Agent boilerplate, builds Union-Find duplicate clusters, and splits via StratifiedGroupKFold.',
+          specs: [
+            'Drops 12,174 unassigned ("--") labels from classification splits without inventing synthetic labels.',
+            'Produces 10,120 train / 2,530 test rows with 0 overlapping cluster_ids, plus 991 seed reports in seed_bugs.json.',
+          ],
+        },
+        {
+          num: 'STAGE 03',
+          title: 'Priority Training',
+          file: 'ml/src/train_priority.py',
+          desc: 'Fits a Scikit-learn Pipeline combining word 1–2 gram TF-IDF (30k features, sublinear_tf=True) and class-balanced LogisticRegression.',
+          specs: [
+            'Saved to ml/artifacts/priority_model.joblib as tfidf-logreg-firefox-v1.',
+            'Predicts P1–P5 labels plus calibrated per-tier probability distributions.',
+          ],
+        },
+        {
+          num: 'STAGE 04',
+          title: 'Duplicate Index',
+          file: 'ml/src/detect_duplicates.py',
+          desc: 'Fits a 50,000-feature word 1–2 gram TF-IDF vectorizer over all 24,824 Firefox reports to build L2-normalized document vectors.',
+          specs: [
+            'Saved to ml/artifacts/duplicate_index.joblib as tfidf-cosine-firefox-v1.',
+            'At runtime, backend DuplicateService re-vectorizes all SQLite BugReports so newly submitted bugs enter search immediately.',
+          ],
+        },
+        {
+          num: 'STAGE 05',
+          title: 'Held-Out Eval',
+          file: 'ml/src/evaluate.py',
+          desc: 'Evaluates priority classification on 2,530 unseen cluster-grouped reports and duplicate retrieval on 1,000 duplicate-bearing queries over all 24,824 reports.',
+          specs: [
+            'Writes exact measured figures to ml/artifacts/evaluation_metrics.json.',
+            'Dashboard & ML Observatory load that JSON directly—zero hardcoded or synthetic numbers.',
+          ],
+        },
+      ];
+
+      const stripEl = document.getElementById('stage-strip');
+      const detailEl = document.getElementById('stage-detail');
+
+      function renderStage(idx) {
+        stripEl.innerHTML = STAGES.map(
+          (st, i) => `
+          <button type="button" class="stage-card ${i === idx ? 'active' : ''}" data-idx="${i}">
+            <div class="stage-num">${st.num}</div>
+            <div class="stage-title">${st.title}</div>
+            <div class="stage-file">${st.file}</div>
+          </button>
+        `
+        ).join('');
+
+        const active = STAGES[idx];
+        detailEl.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
+            <strong style="font-size:15px;">${active.num}: ${active.title}</strong>
+            <code class="mono" style="font-size:12px; background:#fff; border:1px solid var(--line); padding:3px 8px; border-radius:6px;">${active.file}</code>
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin:8px 0 0;">${active.desc}</p>
+          <ul style="font-size:12px; margin:8px 0 0; padding-left:18px; color:var(--ink);">
+            ${active.specs.map((sp) => `<li style="margin-bottom:4px;">${sp}</li>`).join('')}
+          </ul>
+        `;
+
+        stripEl.querySelectorAll('.stage-card').forEach((btn) => {
+          btn.addEventListener('click', () => renderStage(Number(btn.dataset.idx)));
+        });
+      }
+      renderStage(0);
+
+      // Confusion matrix renderer
+      const CLASSES = ['P1', 'P2', 'P3', 'P4', 'P5'];
+      const CM = [
+        [251, 101, 102, 1, 10],
+        [83, 168, 107, 1, 5],
+        [143, 156, 448, 0, 11],
+        [1, 6, 5, 0, 0],
+        [11, 16, 98, 1, 805],
+      ];
+      const maxVal = Math.max(...CM.flat());
+      const cmTable = document.getElementById('cm-table');
+      cmTable.innerHTML = `
+        <thead>
+          <tr>
+            <th>True \\ Pred</th>
+            ${CLASSES.map((c) => `<th>${c}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${CM.map((row, r) => {
+            const sum = row.reduce((a, b) => a + b, 0);
+            return `
+              <tr>
+                <th>${CLASSES[r]}</th>
+                ${row
+                  .map((v, c) => {
+                    const diag = r === c;
+                    const ratio = v / maxVal;
+                    const bg = diag
+                      ? `rgba(30, 64, 175, ${0.15 + ratio * 0.72})`
+                      : v > 0
+                      ? `rgba(185, 28, 28, ${0.04 + (v / sum) * 0.35})`
+                      : '#f8f7f3';
+                    const fg = diag && ratio > 0.45 ? '#fff' : '#121518';
+                    return `<td style="background:${bg}; color:${fg}; font-weight:${diag ? '700' : '400'};">
+                      <div>${v}</div>
+                      <div style="font-size:10px; opacity:0.8;">${Math.round((v / sum) * 100)}%</div>
+                    </td>`;
+                  })
+                  .join('')}
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      `;
+
+      // Interactive Text Normalization + Bigram Cosine Lab
+      const labA = document.getElementById('lab-a');
+      const labB = document.getElementById('lab-b');
+      const labOut = document.getElementById('lab-out');
+      const UA_RE = /^User Agent:\s*Mozilla\/5\.0[^\n]*\n*/i;
+
+      function normalize(raw) {
+        return raw.trim().replace(UA_RE, '').trim().replace(/\s+/g, ' ');
+      }
+
+      function ngrams(text) {
+        const tokens = text.toLowerCase().match(/[a-z0-9_]+/g) || [];
+        const bag = new Map();
+        for (let i = 0; i < tokens.length; i++) {
+          const u = tokens[i];
+          bag.set(u, (bag.get(u) || 0) + 1);
+          if (i + 1 < tokens.length) {
+            const bi = `${u} ${tokens[i + 1]}`;
+            bag.set(bi, (bag.get(bi) || 0) + 1);
+          }
+        }
+        return bag;
+      }
+
+      function cosine(m1, m2) {
+        let dot = 0, n1 = 0, n2 = 0;
+        const shared = [];
+        for (const [k, v] of m1.entries()) {
+          n1 += v * v;
+          if (m2.has(k)) {
+            dot += v * m2.get(k);
+            shared.push(k);
+          }
+        }
+        for (const v of m2.values()) n2 += v * v;
+        const denom = Math.sqrt(n1) * Math.sqrt(n2);
+        return { score: denom > 0 ? dot / denom : 0, shared };
+      }
+
+      function updateLab() {
+        const na = normalize(labA.value);
+        const nb = normalize(labB.value);
+        const ga = ngrams(na);
+        const gb = ngrams(nb);
+        const { score, shared } = cosine(ga, gb);
+        const passThreshold = score >= 0.08;
+        labOut.textContent =
+`[1] Cleaned Query A:
+${na || '(empty)'}
+
+[2] Cleaned Candidate B:
+${nb || '(empty)'}
+
+[3] Unweighted 1-2 Gram Cosine: ${score.toFixed(4)} (${(score * 100).toFixed(1)}%) -> ${passThreshold ? 'ABOVE 0.08 THRESHOLD (Candidate Kept)' : 'BELOW 0.08 CUTOFF'}
+[4] Shared 1-2 Grams (${shared.length}): ${shared.slice(0, 14).join(', ') || 'none'}`;
+      }
+
+      labA.addEventListener('input', updateLab);
+      labB.addEventListener('input', updateLab);
+      updateLab();
+    </script>
+  </body>
+</html>
