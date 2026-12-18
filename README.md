@@ -51,6 +51,13 @@ pip install -r backend/requirements.txt
 ```
 
 ### 2. Data Preparation & Model Training (GitBugs Firefox Subset)
+**Quick start (fresh clone without downloading GitBugs):**  
+Bootstrap baseline `.joblib` artifacts directly from the tracked `ml/artifacts/seed_bugs.json` (`991` real Firefox reports):
+```bash
+python ml/src/bootstrap_models.py --if-missing
+```
+
+**Full corpus training (24,824 Firefox reports):**  
 Place or clone the GitBugs repository (`https://github.com/av9ash/gitbugs`) into `ml/data/raw/gitbugs`, then run:
 ```bash
 python ml/src/audit_dataset.py

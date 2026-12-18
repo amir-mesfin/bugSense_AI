@@ -216,11 +216,17 @@ def update_bug(
     if bug is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bug report not found.")
 
-    if payload.priority is not None:
+    if "priority" in payload.model_fields_set:
         bug.priority = payload.priority
-        bug.priority_reviewed = True
+        bug.priority_reviewed = payload.priority is not None
     if payload.status is not None:
-        bug.status = payload.status.strip()
+        cleaned_status = payload.status.strip()
+        if not cleaned_status:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Status must contain non-whitespace characters.",
+            )
+        bug.status = cleaned_status
     if payload.priority_reviewed is not None:
         bug.priority_reviewed = payload.priority_reviewed
 
