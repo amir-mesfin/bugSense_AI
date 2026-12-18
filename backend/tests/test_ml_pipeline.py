@@ -15,6 +15,7 @@ if str(ML_SRC) not in sys.path:
 
 from detect_duplicates import find_similar_in_texts  # noqa: E402
 from preprocess import UnionFind, clean_text  # noqa: E402
+from bootstrap_models import bootstrap_from_seed  # noqa: E402
 
 
 def test_clean_text_strips_user_agent_boilerplate():
@@ -53,3 +54,15 @@ def test_find_similar_in_texts_ranks_closest_match_first():
     assert len(matches) >= 1
     assert matches[0][0] == 0
     assert matches[0][1] > 0.2
+
+
+def test_bootstrap_from_seed_creates_loadable_artifacts(tmp_path: Path):
+    result = bootstrap_from_seed(artifacts_dir=tmp_path, force=False)
+    assert result["skipped"] is False
+    assert set(result["built"]) == {"priority_model.joblib", "duplicate_index.joblib"}
+    assert (tmp_path / "priority_model.joblib").exists()
+    assert (tmp_path / "duplicate_index.joblib").exists()
+
+    # Second run without --force skips existing artifacts
+    second = bootstrap_from_seed(artifacts_dir=tmp_path, force=False)
+    assert second["skipped"] is True

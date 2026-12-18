@@ -127,3 +127,87 @@ def test_list_bugs_filtering_and_404(client: TestClient):
 
     missing_resp = client.get("/api/bugs/999999")
     assert missing_resp.status_code == 404
+
+
+def test_patch_bug_status_and_clear_priority_undo_flow(client: TestClient):
+    created = client.post(
+        "/api/bugs",
+        json={
+            "title": "Settings tab freezes when clearing site data",
+            "description": "Clicking Clear Data blocks the main thread.",
+            "run_ai": False,
+        },
+    ).json()
+    bug_id = created["id"]
+
+    # Update status only without setting priority
+    status_only = client.patch(f"/api/bugs/{bug_id}", json={"status": "Triaged"}).json()
+    assert status_only["status"] == "Triaged"
+    assert status_only["priority"] is None
+    assert status_only["priority_reviewed"] is False
+
+    # Assign priority, then undo back to priority=None
+    assigned = client.patch(f"/api/bugs/{bug_id}", json={"priority": "P2"}).json()
+    assert assigned["priority"] == "P2"
+    assert assigned["priority_reviewed"] is True
+
+    undone = client.patch(
+        f"/api/bugs/{bug_id}",
+        json={"priority": None, "status": "Open", "priority_reviewed": False},
+    ).json()
+    assert undone["priority"] is None
+    assert undone["priority_reviewed"] is False
+    assert undone["status"] == "Open"
+
+
+def test_duplicate_search_and_review_reset_and_filters(client: TestClient):
+    first = client.post(
+        "/api/bugs",
+        json={
+            "title": "PDF viewer throws TypeError on malformed header",
+            "description": "Console logs TypeError: info.PDFFormatVersion is undefined",
+        },
+    ).json()
+    second = client.post(
+        "/api/bugs",
+        json={
+            "title": "PDF viewer throws TypeError when PDF header is invalid",
+            "description": "TypeError: info.PDFFormatVersion is undefined in console",
+        },
+    ).json()
+
+    # Ad-hoc duplicate search respects exclude_bug_id
+    dup_resp = client.post(
+        "/api/ai/duplicates",
+        json={
+            "title": second["title"],
+            "description": second["description"],
+            "top_k": 5,
+            "min_score": 0.05,
+            "exclude_bug_id": second["id"],
+        },
+    )
+    assert dup_resp.status_code == 200
+    matches = dup_resp.json()["matches"]
+    assert all(m["bug_id"] != second["id"] for m in matches)
+    assert any(m["bug_id"] == first["id"] for m in matches)
+
+    # Filter unassigned + submitted + status
+    unassigned = client.get(
+        "/api/bugs",
+        params={"source": "submitted", "priority": "Unassigned", "status": "Open"},
+    ).json()
+    assert unassigned["total"] == 2
+
+    # Reset duplicate candidate back to pending clears reviewed_at; missing returns 404
+    cand_id = second["duplicate_candidates"][0]["id"]
+    client.post(f"/api/duplicates/{cand_id}/review", json={"decision": "rejected"})
+    reset_resp = client.post(f"/api/duplicates/{cand_id}/review", json={"decision": "pending"})
+    assert reset_resp.status_code == 200
+    assert reset_resp.json()["review_decision"] == "pending"
+    assert reset_resp.json()["reviewed_at"] is None
+
+    assert (
+        client.post("/api/duplicates/999999/review", json={"decision": "confirmed"}).status_code
+        == 404
+    )
