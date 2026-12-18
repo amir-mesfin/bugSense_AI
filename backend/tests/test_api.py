@@ -11,6 +11,10 @@ from app.services.priority_service import PriorityService
 
 
 def test_health_endpoint_reports_status(client: TestClient):
+    root_resp = client.get("/")
+    assert root_resp.status_code == 200
+    assert root_resp.json()["health"] == "/api/health"
+
     resp = client.get("/api/health")
     assert resp.status_code == 200
     data = resp.json()

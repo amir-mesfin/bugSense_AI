@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,6 +16,7 @@ class Settings(BaseSettings):
     app_name: str = "BugSense AI"
     database_url: str = f"sqlite:///{DEFAULT_DB_PATH}"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cors_origin_regex: Optional[str] = None
     ml_artifacts_dir: Path = DEFAULT_ARTIFACTS_DIR
     seed_on_startup: bool = True
 

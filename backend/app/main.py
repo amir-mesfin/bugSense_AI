@@ -33,10 +33,20 @@ def create_app(enable_lifespan: bool = True) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
+        allow_origin_regex=settings.cors_origin_regex or None,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.get("/", tags=["dashboard"])
+    def root() -> dict[str, str]:
+        return {
+            "status": "ok",
+            "service": settings.app_name,
+            "health": "/api/health",
+            "docs": "/docs",
+        }
 
     app.include_router(dashboard.router)
     app.include_router(bugs.router)
